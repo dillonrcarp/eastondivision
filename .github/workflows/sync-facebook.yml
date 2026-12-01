@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sync:
@@ -36,3 +37,10 @@ jobs:
           git diff --cached --quiet || git commit -m "chore: sync Facebook content"
           git pull --rebase
           git push
+
+      # Scheduled workflows are disabled after 60 days without a commit, and this
+      # one only commits when Facebook content changes. Re-enabling resets the timer.
+      - name: Keep schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/sync-facebook.yml/enable"
